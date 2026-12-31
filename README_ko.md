@@ -7,6 +7,8 @@ Fork tensor network(FTN) 기반 impurity solver로 dynamical mean-field theory(D
 > Tae-Young Lee, Jeong-Hyeok Cha, Heung-Sik Kim, Hyun-Yong Lee,
 > "Fork Tensor Network Solver for Cluster Dynamical Mean-Field Theory", arXiv:2611.40656.
 
+FTN core(state와 operator, DMRG, TDVP, CBE)와 impurity model 코드는 이 저장소에 들어 있지 않습니다. 이 패키지는 Hyun-Yong Lee의 [fork-tensor-networks](https://github.com/hyunyonglee/fork-tensor-networks)에 의존하며, 설치할 때 그 저장소를 따로 받습니다([요구 사항과 설치](#요구-사항과-설치) 참고).
+
 ## 계산하는 것
 
 - **Single-site DMFT**: Bethe lattice 위의 multi-orbital Hubbard–Kanamori 모형 (orbital 1–3개).
@@ -27,13 +29,19 @@ Single-site 계산은 scalar-valued ESPRIT을 쓰고, cluster 계산은 arm마�
 ## 요구 사항과 설치
 
 - Julia 1.12 (`Manifest.toml`은 Julia 1.12.6으로 만들었습니다).
+- [fork-tensor-networks](https://github.com/hyunyonglee/fork-tensor-networks): FTN core와 impurity model. 아래 순서대로 따로 받습니다.
 - 주요 패키지: ITensors, ITensorMPS, HDF5, QuadGK, Plots.
 
-저장소 최상위 폴더에서 한 번 실행합니다.
+이 저장소를 받고, 그 안에 fork-tensor-networks를 받은 다음, 패키지를 설치합니다.
 
 ```sh
+git clone https://github.com/rushest11-lang/ftn-cdmft.git
+cd ftn-cdmft
+git clone https://github.com/hyunyonglee/fork-tensor-networks
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
+
+fork-tensor-networks는 이 저장소의 최상위 폴더에 `fork-tensor-networks/`라는 이름으로 있어야 합니다. 없으면 `using FTNCDMFT`가 이 절을 가리키는 오류와 함께 멈춥니다.
 
 아래 명령은 모두 저장소 최상위 폴더에서 실행합니다.
 
@@ -45,9 +53,10 @@ MKL은 필수가 아닙니다. step1과 step2 스크립트는 MKL.jl을 불러�
 configs/                  example config
 scripts/dmft/             single-site DMFT 실행 스크립트
 scripts/cdmft/            CDMFT 실행 스크립트
-src/ForkTensorNetworks/   FTN state와 operator, DMRG, TDVP, CBE
-src/Models/               impurity model의 Hamiltonian (single-site, cluster)
 src/DMFT/                 bath 이산화, Green's function, ESPRIT, self-consistency
+fork-tensor-networks/     따로 받는 저장소, 이 저장소에는 들어 있지 않음
+    src/                  FTN state와 operator, DMRG, TDVP, CBE
+    models/               impurity model의 Hamiltonian (single-site, cluster)
 ```
 
 ## 실행
@@ -255,4 +264,4 @@ step3이 쓰는 주요 파일은 다음과 같습니다.
 
 ## License
 
-이 패키지는 MIT License로 공개합니다. [`LICENSE`](LICENSE) 파일을 보세요.
+이 패키지는 MIT License로 공개합니다. [`LICENSE`](LICENSE) 파일을 보세요. 이 License는 이 저장소에 있는 코드에만 적용됩니다. fork-tensor-networks는 별도의 저장소이며 이 License의 대상이 아닙니다.

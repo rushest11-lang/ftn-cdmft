@@ -7,6 +7,8 @@ The method and the results are described in
 > Tae-Young Lee, Jeong-Hyeok Cha, Heung-Sik Kim, Hyun-Yong Lee,
 > "Fork Tensor Network Solver for Cluster Dynamical Mean-Field Theory", arXiv:2611.40656.
 
+The FTN core (states and operators, DMRG, TDVP, CBE) and the impurity models are not part of this repository. This package depends on [fork-tensor-networks](https://github.com/hyunyonglee/fork-tensor-networks) by Hyun-Yong Lee, which is downloaded separately at installation (see [Requirements and installation](#requirements-and-installation)).
+
 ## What it computes
 
 - **Single-site DMFT**: the multi-orbital Hubbard–Kanamori model on the Bethe lattice (one to three orbitals).
@@ -27,13 +29,19 @@ The single-site calculation uses scalar-valued ESPRIT; the cluster calculation u
 ## Requirements and installation
 
 - Julia 1.12 (`Manifest.toml` was generated with Julia 1.12.6).
+- [fork-tensor-networks](https://github.com/hyunyonglee/fork-tensor-networks): the FTN core and the impurity models. It is downloaded as shown below.
 - Main packages: ITensors, ITensorMPS, HDF5, QuadGK, Plots.
 
-Run once in the top-level folder of the repository:
+Download this repository, download fork-tensor-networks inside it, and install the packages:
 
 ```sh
+git clone https://github.com/rushest11-lang/ftn-cdmft.git
+cd ftn-cdmft
+git clone https://github.com/hyunyonglee/fork-tensor-networks
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
+
+fork-tensor-networks has to be in the top-level folder of this repository under the name `fork-tensor-networks/`. If it is missing, `using FTNCDMFT` stops with an error that points to this section.
 
 All commands below are run from the top-level folder of the repository.
 
@@ -45,9 +53,10 @@ MKL is not required. The step1 and step2 scripts use MKL if MKL.jl can be loaded
 configs/                  example configs
 scripts/dmft/             scripts for single-site DMFT
 scripts/cdmft/            scripts for CDMFT
-src/ForkTensorNetworks/   FTN states and operators, DMRG, TDVP, CBE
-src/Models/               Hamiltonians of the impurity models (single-site, cluster)
 src/DMFT/                 bath discretization, Green's functions, ESPRIT, self-consistency
+fork-tensor-networks/     downloaded separately, not part of this repository
+    src/                  FTN states and operators, DMRG, TDVP, CBE
+    models/               Hamiltonians of the impurity models (single-site, cluster)
 ```
 
 ## Running
@@ -255,4 +264,4 @@ To be added.
 
 ## License
 
-This package is released under the MIT License; see [`LICENSE`](LICENSE).
+This package is released under the MIT License; see [`LICENSE`](LICENSE). The license covers the code in this repository only. fork-tensor-networks is a separate repository and is not covered by it.

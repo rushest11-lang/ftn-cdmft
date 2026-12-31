@@ -13,3 +13,6 @@ LocalPreferences.toml
 .vscode/
 .idea/
 .claude/
+
+# fork-tensor-networks (downloaded separately, see README)
+/fork-tensor-networks/
