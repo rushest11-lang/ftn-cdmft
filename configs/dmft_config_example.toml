@@ -1,0 +1,73 @@
+# Single-site DMFT of the two-orbital Hubbard-Kanamori model on the Bethe lattice at half filling.
+# Light example: three iterations with a small bath and bond dimension, to check that step1-step3 run.
+# The calculation of the paper uses N_bath = 99, chi = 40 and max_step = 500.
+# Usage: julia --project=. scripts/dmft/DMFTLoop.jl configs/dmft_config_example.toml
+
+[model]
+U = 1.6
+J = 0.4
+mu = 0.0                     # chemical potential (0 = half-filling)
+half_bandwidth = 1.0
+N_orb = 2
+N_bath = 19
+conserve_qns = true
+geometry = "star"            # or "double chain"
+
+[solver]
+method = "complex_time"
+theta = 0.3
+ph_symmetric = true
+spin_symmetric = true
+orbital_symmetric = true
+
+[dmrg]
+chi_x = 20
+chi_y = 20
+max_iter = 20
+convergence_tol = 1e-12
+method = "single_site"
+subspace_expansion = "cbe_3s"
+
+[tdvp]
+chi_x = 20
+chi_y = 20
+dt = 0.10           # time step Δt, an absolute time (equal to D·Δt here because D = 1)
+max_step = 150
+Ncut = 10
+method = "hybrid"
+subspace_expansion = "cbe"
+
+[esprit]
+epsilon = 1e-6                 # absolute tolerance: singular values σ_i < ε are dropped (scalar-valued ESPRIT)
+pole_filter_mode = "adaptive"  # "adaptive": gap-based (r,u) filter, "fixed": single bound
+# pole_filter_bound = -0.02    # only used when pole_filter_mode = "fixed"
+
+[dmft]
+max_iterations = 3
+convergence_tol = 1e-4
+mixing_gamma = 1.0
+omega_grid_range = [-4.0, 4.0]   # ω range in units of D
+omega_grid_points = 2000         # number of ω grid points
+adaptive_discretization = true   # equal-weight bath discretization (default: true)
+
+[parallel]
+max_concurrent = 2            # max concurrent Step 2 processes
+nodes = []                    # remote nodes for SSH-based distribution
+threaded_blocksparse = false   # enable ITensors block sparse threading (QN-conserving)
+
+# Step 1 (DMRG): single process, use all available cores
+[parallel.step1]
+blas_threads = 4
+julia_threads = 1
+
+# Step 2 (TDVP): multiple concurrent processes, divide cores
+# total cores used = max_concurrent × (blas_threads + julia_threads)
+[parallel.step2]
+blas_threads = 4
+julia_threads = 1
+
+[plotting]
+enabled = true
+
+[paths]
+work_dir = "results/dmft_example"

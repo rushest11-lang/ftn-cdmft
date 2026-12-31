@@ -1,0 +1,83 @@
+# Two-orbital, two-site cluster DMFT with AFM (spin-swap) self-consistency, DE seed.
+# Light example: one iteration with a small bath and bond dimension, to check that step1-step3 run.
+# The calculations of the paper use N_bath = 120, chi = 120 and max_step = 500.
+# Weak magnetic field on each arm: afm_h * pattern. The pattern follows from imp_init
+# (MO: [-1, -1, -1, 0], DE: [-1, 1, -1, 1]) unless afm_h_pattern is set in [model].
+
+[model]
+U = 4.5
+J = 0.7                            # U' = U - 2J = 3.1
+t_cluster = [0.7, 0.7, 0.2, 0.2]     # intra-dimer hopping t_⊥ of each arm (c↑, c↓, d↑, d↓)
+half_bandwidth = 0.2                # t_b = D/2 = 0.1
+N_orb = 2
+N_bath = 16
+N_bath_tot = 24                    # N_tot - 3 (three electrons in the impurity seed)
+Sz_bath_tot = 0.0                  # Sz_tot - 1/2 for MO, Sz_tot - 3/2 for DE
+mu = 2.32
+afm_h = 0.02
+imp_init = "DE"
+conserve_qns = true
+
+[solver]
+method = "complex_time"
+theta = 0.2
+ph_symmetric = false
+spin_symmetric = false
+orbital_symmetric = false
+
+[dmrg]
+chi_x = 20
+chi_y = 20
+max_iter = 20
+convergence_tol = 1e-10
+method = "single_site"
+subspace_expansion = "cbe_3s"
+alpha = 0.5
+alpha_decay = 1.0
+delta = 0.1
+max_3s_sweeps = 15
+
+[tdvp]
+chi_x = 20
+chi_y = 20
+dt = 0.1                           # time step Δt, an absolute time (not scaled by D)
+max_step = 100
+Ncut = 10
+method = "hybrid"
+subspace_expansion = "cbe"
+verb_level = 1
+
+[dmft]
+afm = true
+afm_h_iters = 5
+max_iterations = 1
+omega_grid_range = 10.0
+omega_grid_points = 2000
+mixing_gamma = 0.3
+convergence_tol = 1e-4
+target_N = 3.0
+eta = 1e-2
+alpha_mu = 0.1
+outer_tol = 1e-5
+inner_tol = 1e-6
+adaptive_discretization = true     # intervals of equal weight (false: equal width)
+
+[esprit]
+epsilon = [1e-2, 1e-2, 1e-3, 1e-3]   # tolerance on the relative singular values σ_i/σ_max, one per arm (c↑, c↓, d↑, d↓); a single number is also accepted
+pole_window = 10.0
+
+[plotting]
+enabled = false
+
+[parallel]
+max_concurrent = 4
+threaded_blocksparse = true
+[parallel.step1]
+blas_threads = 1
+julia_threads = 4
+[parallel.step2]
+blas_threads = 1
+julia_threads = 1
+
+[paths]
+work_dir = "results/cdmft_example"

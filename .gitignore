@@ -1,0 +1,15 @@
+# Calculation outputs (work_dir of the example configs)
+/results/
+*.h5
+*.log
+
+# Julia
+LocalPreferences.toml
+*.cov
+*.mem
+
+# macOS, editors, tools
+.DS_Store
+.vscode/
+.idea/
+.claude/
